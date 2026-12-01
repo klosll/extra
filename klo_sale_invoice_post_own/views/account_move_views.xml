@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 KLO Ingeniería Informática S.L.L.
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <!-- Añade el grupo propio a los botones de validación para que sean visibles
+         a los usuarios sin Facturación que sí pertenecen al grupo del módulo. -->
+    <record id="view_move_form_inherit_klo_sale_invoice_post_own" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.klo_sale_invoice_post_own</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_post'][contains(@invisible, &quot;move_type != 'entry'&quot;)]" position="attributes">
+                <attribute name="groups" add="klo_sale_invoice_post_own.group_sale_invoice_post_own" separator=","/>
+            </xpath>
+            <xpath expr="//button[@name='action_post'][contains(@invisible, &quot;move_type == 'entry'&quot;)]" position="attributes">
+                <attribute name="groups" add="klo_sale_invoice_post_own.group_sale_invoice_post_own" separator=","/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
