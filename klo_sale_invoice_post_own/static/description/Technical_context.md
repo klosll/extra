@@ -102,7 +102,12 @@ privilegios, manteniendo íntegros los controles de acceso estándar de Odoo.
 
 ## Vistas modificadas
 
-Ninguna. El módulo no hereda ni crea vistas.
+| Vista heredada | Cambio | Motivo |
+|---|---|---|
+| `account.view_move_form` | Se añade el grupo `klo_sale_invoice_post_own.group_sale_invoice_post_own` al atributo `groups` de los botones `action_post` (`string="Post"` y `string="Confirm"`) mediante `position="attributes"` con `add` y `separator=","`. | El botón estándar lleva `groups="account.group_account_invoice"`, por lo que los usuarios del grupo del módulo (que no tienen Facturación) no lo ven aunque `action_post()` ya les funcione. Al añadir el grupo propio sin quitar el de Facturación, ambos perfiles ven el botón. |
+
+Los usuarios estándar con Facturación (`account.group_account_invoice`) siguen viendo los
+botones exactamente igual que antes; el grupo del módulo no se sustituye, se añade.
 
 ---
 
@@ -117,6 +122,8 @@ klo_sale_invoice_post_own/
 │   └── account_move.py
 ├── security/
 │   └── security.xml
+├── views/
+│   └── account_move_views.xml
 └── static/
     └── description/
         ├── icon.png
@@ -155,6 +162,7 @@ klo_sale_invoice_post_own/
 | Versión | Fecha | Descripción del cambio |
 |---|---|---|
 | 18.0.1.0.0 | 2026-11-30 | Versión inicial |
+| 18.0.1.0.0 | 2026-12-01 | Añadida vista heredada `account.view_move_form` para mostrar los botones "Post"/"Confirmar" a los usuarios del grupo del módulo |
 
 ---
 

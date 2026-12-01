@@ -11,6 +11,7 @@
     "depends": ["sale"],
     "data": [
         "security/security.xml",
+        "views/account_move_views.xml",
     ],
     "installable": True,
     "auto_install": False,
