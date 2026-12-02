@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="klo_purchaseorder_report_small_font_body" inherit_id="purchase.report_purchaseorder_document">
+
+    <xpath expr="//t[@t-set='o'][@t-value='o.with_context(lang=o.partner_id.lang)']" position="before">
+      <t t-set="font_size" t-value="env['ir.config_parameter'].sudo().get_param('klo.purchaseorder_report_small_font_body', '10')"/>
+        <style>
+            /* Forzar tamaño dinámico en todo el documento */
+            body, body * {
+                font-size: <t t-esc="font_size"/>px !important;
+            }
+
+            /* Ajustar padding para compensar el tamaño reducido */
+            .table th, .table td {
+                padding: 1px;
+            }
+
+            /* Títulos proporcionales */
+            h1 { font-size: <t t-esc="int(font_size) * 1.5"/>px !important; }
+            h2 { font-size: <t t-esc="int(font_size) * 1.25"/>px !important; }
+            h3 { font-size: <t t-esc="int(font_size) * 1.125"/>px !important; }
+
+            /* Mejorar legibilidad con fuente monoespaciada */
+            body {
+                font-family: 'Courier New', monospace;
+                line-height: 1.2;
+            }
+
+            /* Tamaño específico para el título del documento */
+            .document-title, .document-title * {
+                font-size: <t t-esc="int(font_size) * 1.5"/>px !important;
+            }
+        </style>
+    </xpath>
+
+    <xpath expr="//t[@t-set='layout_document_title']" position="replace">
+        <t t-set="layout_document_title">
+            <div class="document-title">
+                <t t-if="o.state in ['draft', 'sent', 'to approve']">Request for Quotation #<span t-field="o.name"/></t>
+                <t t-if="o.state in ['purchase', 'done']">Purchase Order #<span t-field="o.name"/></t>
+                <t t-if="o.state == 'cancel'">Cancelled Purchase Order #<span t-field="o.name"/></t>
+            </div>
+        </t>
+    </xpath>
+
+  </template>
+
+  <template id="klo_purchasequotation_report_small_font_body" inherit_id="purchase.report_purchasequotation_document">
+
+    <xpath expr="//t[@t-set='o'][@t-value='o.with_context(lang=o.partner_id.lang)']" position="before">
+      <t t-set="font_size" t-value="env['ir.config_parameter'].sudo().get_param('klo.purchaseorder_report_small_font_body', '10')"/>
+        <style>
+            /* Forzar tamaño dinámico en todo el documento */
+            body, body * {
+                font-size: <t t-esc="font_size"/>px !important;
+            }
+
+            /* Ajustar padding para compensar el tamaño reducido */
+            .table th, .table td {
+                padding: 1px;
+            }
+
+            /* Títulos proporcionales */
+            h1 { font-size: <t t-esc="int(font_size) * 1.5"/>px !important; }
+            h2 { font-size: <t t-esc="int(font_size) * 1.25"/>px !important; }
+            h3 { font-size: <t t-esc="int(font_size) * 1.125"/>px !important; }
+
+            /* Mejorar legibilidad con fuente monoespaciada */
+            body {
+                font-family: 'Courier New', monospace;
+                line-height: 1.2;
+            }
+
+            /* Tamaño específico para el título del documento */
+            .document-title, .document-title * {
+                font-size: <t t-esc="int(font_size) * 1.5"/>px !important;
+            }
+        </style>
+    </xpath>
+
+    <xpath expr="//t[@t-set='layout_document_title']" position="replace">
+        <t t-set="layout_document_title">
+            <div class="document-title">
+                <span>Request for Quotation <span t-field="o.name"/></span>
+            </div>
+        </t>
+    </xpath>
+
+  </template>
+</odoo>
