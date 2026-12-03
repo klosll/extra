@@ -69,6 +69,12 @@ El método `action_state_to_in_progress` ejecuta primero la implementación orig
 
 La operación modifica únicamente la cantidad contada (`inventory_quantity`); no altera el stock teórico (`quantity`).
 
+### Restablecimiento manual de cantidades contadas
+
+Se extiende también `stock.quant` con el método `action_reset_counted_quantity`. Este método establece `inventory_quantity` a `0` y `inventory_quantity_set` a `True` en todos los registros seleccionados.
+
+La acción replica en Odoo 18 el restablecimiento que en Odoo 14 realizaba `action_reset_product_qty()` sobre líneas de `stock.inventory.line`. Como las líneas de inventario ahora son quants, la escritura se aplica sobre `stock.quant` y sobre su campo de cantidad contada, sin modificar la cantidad teórica `quantity`.
+
 ---
 
 ## Vistas modificadas
@@ -82,6 +88,16 @@ Se crea la vista heredada `view_inventory_group_form_prefill_counted_quantity` s
 
 No se modifica directamente ninguna vista de OCA ni del núcleo.
 
+### Acción de servidor para quants
+
+Se crea la acción de servidor `model_stock_quant_action_reset_counted_quantity` (`ir.actions.server`) con la siguiente configuración:
+
+- **Nombre**: `Establecer cantidades contadas a 0`.
+- **Modelo destino y modelo de vinculación**: `stock.quant`, mediante `stock.model_stock_quant`.
+- **Tipo de vista**: `list`, para actuar sobre los quants seleccionados.
+- **Grupo autorizado**: `stock.group_stock_user`.
+- **Código ejecutado**: `records.action_reset_counted_quantity()`.
+
 ---
 
 ## Estructura de archivos
@@ -92,9 +108,11 @@ klo_stock_inventory_prefill_counted_quantity/
 ├── __manifest__.py
 ├── models/
 │   ├── __init__.py
-│   └── stock_inventory.py       ← Campo Selection y extensión del inicio del ajuste
+│   ├── stock_inventory.py       ← Campo Selection y extensión del inicio del ajuste
+│   └── stock_quant.py           ← Restablecimiento de cantidades contadas
 ├── views/
-│   └── stock_inventory_views.xml
+│   ├── stock_inventory_views.xml
+│   └── stock_quant_views.xml    ← Acción de servidor sobre quants
 └── static/
     └── description/
         ├── icon.png

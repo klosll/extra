@@ -9,7 +9,10 @@
     "website": "https://www.klo.es",
     "category": "Inventory/Inventory",
     "depends": ["stock_inventory", "stock_inventory_at_date"],
-    "data": ["views/stock_inventory_views.xml"],
+    "data": [
+        "views/stock_inventory_views.xml",
+        "views/stock_quant_views.xml",
+    ],
     "installable": True,
     "auto_install": False,
 }
