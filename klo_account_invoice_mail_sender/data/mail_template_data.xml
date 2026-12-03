@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KLO Ingeniería Informática S.L.L. -->
+<!-- License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <data noupdate="0">
+        <record id="account.email_template_edi_invoice" model="mail.template">
+            <field name="email_from">{{ user.email_formatted }}</field>
+        </record>
+    </data>
+</odoo>
