@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 KLO Ingeniería Informática S.L.L.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+  <!--
+    HT02705. Restaura en v18 el comportamiento que tenían las listas de ventas
+    en v14:
+
+    * Orden "create_date desc" (más reciente primero). En v14 lo fijaba
+      sale_order_usability en las tres vistas; en la migración se perdió y en
+      la vista de presupuestos con onboarding quedó solo el
+      "partner_distribution_sequence, name" de custom_sale_order_type_route.
+    * 4 columnas de fecha visibles: Fecha de Creación, Fecha del presupuesto,
+      Fecha de pedido y Fecha de entrega.
+
+    Se usa priority=99 en todas las vistas para que estos atributos se apliquen
+    después de los de los demás módulos (todos con prioridad 16) y prevalezcan.
+
+    Las vistas de extensión de sale.view_quotation_tree también se aplican a
+    sale.view_quotation_tree_with_onboarding (vista primaria hija), así que las
+    4 fechas llegan a la lista del primer menú de Ventas; para esa vista solo
+    hace falta reforzar el default_order, porque custom_sale_order_type_route
+    lo sobrescribe con sus propios campos.
+  -->
+
+  <!-- 1) Presupuestos: vista sale.view_quotation_tree (y, por herencia, la de onboarding) -->
+  <record id="view_quotation_tree" model="ir.ui.view">
+    <field name="name">klo.sale.order.quotation.list.dates.sort</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_quotation_tree" />
+    <field name="priority">99</field>
+    <field name="arch" type="xml">
+      <list position="attributes">
+        <attribute name="default_order">create_date desc</attribute>
+      </list>
+      <field name="create_date" position="attributes">
+        <attribute name="optional">show</attribute>
+        <attribute name="widget">date</attribute>
+      </field>
+      <field name="quotation_date" position="attributes">
+        <attribute name="optional">show</attribute>
+        <attribute name="widget">date</attribute>
+      </field>
+      <field name="date_order" position="attributes">
+        <attribute name="optional">show</attribute>
+        <attribute name="widget">date</attribute>
+      </field>
+      <field name="commitment_date" position="attributes">
+        <attribute name="optional">show</attribute>
+        <attribute name="widget">date</attribute>
+      </field>
+    </field>
+  </record>
+
+  <!-- 2) Presupuestos del primer menú de Ventas: vista con onboarding -->
+  <record id="view_quotation_tree_with_onboarding" model="ir.ui.view">
+    <field name="name">klo.sale.order.quotation.onboarding.list.dates.sort</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_quotation_tree_with_onboarding" />
+    <field name="priority">99</field>
+    <field name="arch" type="xml">
+      <list position="attributes">
+        <attribute name="default_order">create_date desc</attribute>
+      </list>
+    </field>
+  </record>
+
+  <!-- 3) Pedidos de venta: vista sale.view_order_tree -->
+  <record id="view_order_tree" model="ir.ui.view">
+    <field name="name">klo.sale.order.list.dates.sort</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_tree" />
+    <field name="priority">99</field>
+    <field name="arch" type="xml">
+      <list position="attributes">
+        <attribute name="default_order">create_date desc</attribute>
+      </list>
+      <!-- En v14 la lista de pedidos no tenía create_date; se añade para que
+           salgan las mismas 4 fechas que en la lista de presupuestos. -->
+      <field name="date_order" position="before">
+        <field name="create_date" widget="date" optional="show" />
+      </field>
+      <field name="quotation_date" position="attributes">
+        <attribute name="optional">show</attribute>
+        <attribute name="widget">date</attribute>
+      </field>
+      <field name="date_order" position="attributes">
+        <attribute name="optional">show</attribute>
+        <attribute name="widget">date</attribute>
+      </field>
+      <field name="commitment_date" position="attributes">
+        <attribute name="optional">show</attribute>
+        <attribute name="widget">date</attribute>
+      </field>
+    </field>
+  </record>
+</odoo>
