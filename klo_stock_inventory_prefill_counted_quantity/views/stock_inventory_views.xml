@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KLO Ingeniería Informática S.L.L.
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="view_inventory_group_form_prefill_counted_quantity" model="ir.ui.view">
+        <field name="name">stock.inventory.form.prefill.counted.quantity</field>
+        <field name="model">stock.inventory</field>
+        <field name="inherit_id" ref="stock_inventory.view_inventory_group_form" />
+        <field name="arch" type="xml">
+            <field name="company_id" position="after">
+                <field name="klo_prefill_counted_quantity" widget="radio"
+                       invisible="state != 'draft'" />
+            </field>
+        </field>
+    </record>
+</odoo>
