@@ -21,36 +21,28 @@ class MailTemplate(models.Model):
         add_context=None,
         options=None,
     ):
-        """Marca solo el cuerpo de la plantilla de factura para cambiar su firma."""
-        force_current_user_signature = False
+        """Marca solo el cuerpo de la plantilla de factura para cambiar su firma.
+
+        El marcador viaja por el contexto del render (no por ``options``, que el
+        núcleo mezcla con ``self._fields[field].render_options``, un dict
+        compartido a nivel de campo), evitando contaminar renders de otras
+        plantillas y el riesgo de condiciones de carrera.
+        """
         if field == "body_html":
             invoice_template = self.env.ref(
                 _INVOICE_TEMPLATE_XMLID, raise_if_not_found=False
             )
-            force_current_user_signature = bool(
-                invoice_template and self.id == invoice_template.id
-            )
-            if force_current_user_signature:
-                options = dict(options or {})
-                options[_FORCE_CURRENT_USER_SIGNATURE] = True
-
-        try:
-            return super()._render_field(
-                field,
-                res_ids,
-                engine=engine,
-                compute_lang=compute_lang,
-                set_lang=set_lang,
-                add_context=add_context,
-                options=options,
-            )
-        finally:
-            if force_current_user_signature:
-                # El núcleo actualiza las opciones del campo; se retira el marcador
-                # para que no se propague a renders posteriores de otras plantillas.
-                self._fields[field].render_options.pop(
-                    _FORCE_CURRENT_USER_SIGNATURE, None
-                )
+            if invoice_template and self.id == invoice_template.id:
+                self = self.with_context(**{_FORCE_CURRENT_USER_SIGNATURE: True})
+        return super()._render_field(
+            field,
+            res_ids,
+            engine=engine,
+            compute_lang=compute_lang,
+            set_lang=set_lang,
+            add_context=add_context,
+            options=options,
+        )
 
     @api.model
     def _render_template(
@@ -63,16 +55,12 @@ class MailTemplate(models.Model):
         options=None,
     ):
         """Usa la firma del usuario actual sin modificar la plantilla almacenada."""
-        if options and _FORCE_CURRENT_USER_SIGNATURE in options:
-            options = dict(options)
-            force_current_user_signature = options.pop(
-                _FORCE_CURRENT_USER_SIGNATURE
+        if self.env.context.get(_FORCE_CURRENT_USER_SIGNATURE) and isinstance(
+            template_src, str
+        ):
+            template_src = template_src.replace(
+                _INVOICE_USER_SIGNATURE, _CURRENT_USER_SIGNATURE
             )
-            if force_current_user_signature and isinstance(template_src, str):
-                template_src = template_src.replace(
-                    _INVOICE_USER_SIGNATURE, _CURRENT_USER_SIGNATURE
-                )
-
         return super()._render_template(
             template_src,
             model,
