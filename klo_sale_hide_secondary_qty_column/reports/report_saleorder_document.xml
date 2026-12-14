@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 KLO Ingeniería Informática S.L.L.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+
+    <!-- Oculta la columna de cantidad secundaria (Second. Qty / secondary_uom_id)
+         en el informe de pedido/presupuesto de venta.
+         XPath basado en OCA sale_order_secondary_unit v18 (th name='th_secondary_uom_id',
+         td name='td_secondary_uom_id'). Si el módulo que añade la columna usa otros
+         identificadores, ajustar los xpath según corresponda (p. ej. //th[contains(@name,'secondary')]
+         y //td[contains(@name,'secondary')]). -->
+    <template id="klo_report_saleorder_document_hide_secondary_qty"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//th[@name='th_secondary_uom_id']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+        <xpath expr="//td[@name='td_secondary_uom_id']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+    </template>
+
+</odoo>
