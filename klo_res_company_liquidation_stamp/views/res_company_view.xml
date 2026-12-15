@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KLO Ingeniería Informática S.L.L.
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="klo_res_company_liquidation_stamp_view_company_form" model="ir.ui.view">
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <!-- KLO v18: Sellos y firmas en la parte inferior derecha de "Información general" -->
+            <xpath expr="//page[@name='general_info']//group[field[@name='currency_id']]" position="inside">
+                <group string="Sellos y firmas">
+                    <field name="sanitary_image" widget="image" class="float-left oe_avatar"/>
+                    <field name="certificate_stamp" widget="image" class="float-left oe_avatar"/>
+                    <field name="aves_de_espana_stamp" widget="image" class="float-left oe_avatar"/>
+                    <field name="liquidation_stamp" widget="image" class="float-left oe_avatar"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
