@@ -1,0 +1,46 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* klo_res_company_liquidation_stamp
+#
+# Copyright 2026 KLO Ingeniería Informática S.L.L.
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 12:00:00+0000\n"
+"PO-Revision-Date: 2026-12-15 12:00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: klo_res_company_liquidation_stamp
+#: model:ir.model,name:klo_res_company_liquidation_stamp.model_res_company
+msgid "Companies"
+msgstr "Compañías"
+
+#. module: klo_res_company_liquidation_stamp
+#: model:ir.model.fields,field_description:klo_res_company_liquidation_stamp.field_res_company__sanitary_image
+msgid "Sanitary Image"
+msgstr "Imagen Sanitaria"
+
+#. module: klo_res_company_liquidation_stamp
+#: model:ir.model.fields,field_description:klo_res_company_liquidation_stamp.field_res_company__certificate_stamp
+msgid "Certificate Stamp"
+msgstr "Sello de Certificado"
+
+#. module: klo_res_company_liquidation_stamp
+#: model:ir.model.fields,field_description:klo_res_company_liquidation_stamp.field_res_company__aves_de_espana_stamp
+msgid "Aves de España Stamp"
+msgstr "Sello Aves de España"
+
+#. module: klo_res_company_liquidation_stamp
+#: model:ir.model.fields,field_description:klo_res_company_liquidation_stamp.field_res_company__liquidation_stamp
+#: model_terms:ir.ui.view,arch_db:klo_res_company_liquidation_stamp.klo_res_company_liquidation_stamp_report_account_move_liquidation
+msgid "Liquidation Stamp"
+msgstr "Firma de Liquidación"

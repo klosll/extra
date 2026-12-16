@@ -15,6 +15,19 @@ class Project(models.Model):
             ))
         return super().create(vals_list)
 
+    def copy_data(self, default=None):
+        # KLO. El núcleo define account_id con copy=False, por lo que al duplicar
+        # el ORM lo omite. Lo re-añadimos para que el proyecto duplicado conserve
+        # la MISMA cuenta analítica del original (no se crea ninguna cuenta nueva)
+        # y no falle la validación de create().
+        default = dict(default or {})
+        vals_list = super().copy_data(default=default)
+        if 'account_id' not in default:
+            for project, vals in zip(self, vals_list):
+                if project.account_id:
+                    vals['account_id'] = project.account_id.id
+        return vals_list
+
     def write(self, vals):
         if 'account_id' in vals and not vals['account_id']:
             raise ValidationError(_(

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!--
+    Oculta la nota de "Condiciones de pago" (payment_term_id.note) del pie del
+    informe de pedido de venta (Presupuesto y Pedido, ambos usan este template).
+  -->
+  <template id="klo_report_saleorder_document_no_payment_term" inherit_id="sale.report_saleorder_document">
+      <xpath expr='//p[@t-if="not is_html_empty(doc.payment_term_id.note)"]' position="attributes">
+          <attribute name="t-if">False</attribute>
+      </xpath>
+  </template>
+
+</odoo>
