@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- R1. Kanban: mostrar siempre el cliente -->
+    <record id="view_task_kanban_inherit_klo_tasks" model="ir.ui.view">
+        <field name="name">project.task.kanban.inherit.klo.tasks</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
+        <field name="priority" eval="999"/>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']//field[@name='partner_id']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- R2 + R3. Formulario completo de tarea -->
+    <record id="view_task_form2_inherit_klo_tasks" model="ir.ui.view">
+        <field name="name">project.task.form.inherit.klo.tasks</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="priority" eval="999"/>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='project_id']" position="before">
+                <xpath expr="//field[@name='partner_id'][hasclass('o_task_customer_field')]" position="move"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id'][hasclass('o_task_customer_field')]" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//div[@name='project']/field[@name='project_id']" position="attributes">
+                <attribute name="domain">['&amp;', '&amp;', '&amp;', '|', ('company_id', '=', False), ('company_id', '=?', company_id), ('active', '=', True), ('partner_id', '=?', partner_id), '|', ('project_status', '=', False), ('project_status.is_closed', '=', False)]</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- R2 + R3. Formulario rápido (creación desde Kanban) -->
+    <record id="quick_create_task_form_inherit_klo_tasks" model="ir.ui.view">
+        <field name="name">project.task.form.quick.create.inherit.klo.tasks</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.quick_create_task_form"/>
+        <field name="priority" eval="999"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='project_id']" position="before">
+                <field name="partner_id" placeholder="Customer"/>
+            </xpath>
+            <xpath expr="//field[@name='project_id']" position="attributes">
+                <attribute name="domain">['&amp;', ('type_ids', 'in', context['default_stage_id']), '&amp;', ('partner_id', '=?', partner_id), '|', ('project_status', '=', False), ('project_status.is_closed', '=', False)] if context.get('default_stage_id') else ['&amp;', ('partner_id', '=?', partner_id), '|', ('project_status', '=', False), ('project_status.is_closed', '=', False)]</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
