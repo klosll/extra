@@ -4,7 +4,7 @@
 |---|---|
 | Nombre técnico | klo_tasks |
 | Nombre | KLO - Ajustes en Proyectos y Tareas |
-| Versión | 18.0.1.0.0 |
+| Versión | 18.0.1.2.0 |
 | Autor | KLO Ingeniería Informática S.L.L. |
 | Licencia | AGPL-3 |
 | Ruta | extra-addons/klo/extra/klo_tasks/ |
@@ -15,6 +15,8 @@ Ajustes sobre tareas (project.task) de Odoo 18:
 1. Muestra siempre el cliente en la vista Kanban de tareas (no solo en proyectos facturables).
 2. Permite seleccionar el cliente antes que el proyecto (y sin proyecto) en el formulario de tarea, tanto al crear desde Kanban como desde Lista. Reordena Cliente antes de Proyecto.
 3. Al seleccionar el proyecto, filtra para mostrar solo proyectos no finalizados y, si hay cliente, solo los proyectos de ese cliente.
+4. Elimina el agrupamiento por defecto por Etapa (stage_id) en las vistas Kanban y Lista de tareas de proyecto; el usuario puede agrupar manualmente cuando lo necesite (R4).
+5. En las tareas de un proyecto, la vista Lista es la vista por defecto (intercambia la secuencia de las vistas Kanban y Lista de la acción act_project_project_2_project_task_all) y permite reordenar las tareas arrastrando el asa del campo Secuencia (widget="handle" en sequence + default_order que empieza por sequence) (R5).
 
 # Campo(s) añadido(s)
 
@@ -35,6 +37,10 @@ Ninguno. El módulo no añade campos; sobrescribe lógica y vistas.
 - project.view_task_kanban: fuerza invisible=0 en partner_id de la tarjeta (R1).
 - project.view_task_form2: mueve partner_id (clase o_task_customer_field) antes del proyecto, fuerza invisible=0, y cambia el dominio de project_id (R2 y R3).
 - project.quick_create_task_form: añade partner_id antes de project_id y cambia el dominio de project_id (R2 y R3).
+- project.view_task_kanban: elimina el atributo default_group_by del elemento <kanban>, que en el core vale stage_id (R4).
+- project.view_task_tree2: elimina el atributo default_group_by del elemento <list>, fijado a stage_id por esa vista (R4).
+- project.act_project_project_2_project_task_all (ir.actions.act_window.view): intercambia la secuencia de sus vistas Kanban (project.project_task_kanban_action_view pasa de 10 a 20) y Lista (project.project_task_tree_action_view pasa de 20 a 10), de modo que la Lista es la vista por defecto en las tareas de un proyecto (R5). No afecta a la acción action_view_task del menú global "Tareas".
+- project.view_task_tree2: convierte sequence en widget="handle" (asa de arrastre), la hace visible (column_invisible="0"), elimina su atributo readonly y fija default_order="sequence, priority desc, state, date_deadline asc, id desc" en el elemento <list> para habilitar el arrastre (R5).
 
 Dominio de project_id (formulario completo):
 ['&', '&', '&', '|', ('company_id','=',False), ('company_id','=?',company_id), ('active','=',True), ('partner_id','=?',partner_id), '|', ('project_status','=',False), ('project_status.is_closed','=',False)]
@@ -65,3 +71,5 @@ python odoo-bin -c /opt/odoo18_desarrollo/config/odoo.conf -d klo_dev18 -u klo_t
 - Las vistas project.view_task_form_res_partner y project.quick_create_task_form_res_partner (tareas desde la ficha de contacto) no incluyen el filtro de proyecto no finalizado; añadirlo si se desea coherencia.
 - Los campos "Sales Order Item" de sale_project quedan en la columna derecha tras mover el cliente; si se desea, reubicarlos junto al cliente.
 - Si project_status no estuviera instalado, sustituir el criterio por stage_id.fold.
+- Las vistas "Mis tareas" (personal_stage_type_id) y "Todas las tareas" (project_id) conservan su agrupación por diseño: sus vistas primarias se aplican después de las extensiones de su vista padre. Para quitar ahí también el agrupamiento habría que heredar directamente esas vistas primarias.
+- La vista Lista project.view_task_tree2 es compartida: el orden por secuencia (default_order) y el asa de arrastre del campo Secuencia también afectan a "Todas las tareas" (sin agrupar) y al menú global "Tareas". "Mis tareas" (agrupada por etapa personal) no muestra el asa.

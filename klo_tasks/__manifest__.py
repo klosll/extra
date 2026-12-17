@@ -2,8 +2,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     "name": "KLO - Ajustes en Proyectos y Tareas",
-    "version": "18.0.1.0.0",
-    "summary": "Cliente siempre visible en Kanban, seleccionable antes del proyecto y filtrado de proyectos no finalizados",
+    "version": "18.0.1.2.0",
+    "summary": "Ajustes en tareas de proyecto: cliente visible en Kanban, seleccionable antes del proyecto, filtrado de proyectos no finalizados, sin agrupación por etapa, vista lista por defecto y reordenación por secuencia",
     "license": "AGPL-3",
     "author": "KLO Ingenieria Informatica S.L.L.",
     "website": "https://www.klo.es",

@@ -49,4 +49,56 @@
         </field>
     </record>
 
+    <!-- R4. Kanban: eliminar el agrupamiento por defecto por etapa -->
+    <record id="view_task_kanban_inherit_klo_tasks_no_group_by" model="ir.ui.view">
+        <field name="name">project.task.kanban.inherit.klo.tasks.no.group.by</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
+        <field name="priority" eval="999"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="default_group_by"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- R4. Lista: eliminar el agrupamiento por defecto por etapa -->
+    <record id="view_task_tree2_inherit_klo_tasks_no_group_by" model="ir.ui.view">
+        <field name="name">project.task.list.inherit.klo.tasks.no.group.by</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_tree2"/>
+        <field name="priority" eval="999"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="default_group_by"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- R5. Vista lista por defecto en las tareas de un proyecto -->
+    <record id="project.project_task_kanban_action_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="20"/>
+    </record>
+    <record id="project.project_task_tree_action_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="10"/>
+    </record>
+
+    <!-- R5. Lista: reordenar tareas por secuencia (asa de arrastre) -->
+    <record id="view_task_tree2_inherit_klo_tasks_reorder" model="ir.ui.view">
+        <field name="name">project.task.list.inherit.klo.tasks.reorder</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_tree2"/>
+        <field name="priority" eval="999"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sequence']" position="attributes">
+                <attribute name="widget">handle</attribute>
+                <attribute name="column_invisible">0</attribute>
+                <attribute name="readonly"/>
+            </xpath>
+            <xpath expr="//list" position="attributes">
+                <attribute name="default_order">sequence, priority desc, state, date_deadline asc, id desc</attribute>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>
