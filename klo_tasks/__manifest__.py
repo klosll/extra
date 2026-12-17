@@ -3,7 +3,7 @@
 {
     "name": "KLO - Ajustes en Proyectos y Tareas",
     "version": "18.0.1.2.0",
-    "summary": "Ajustes en tareas de proyecto: cliente visible en Kanban, seleccionable antes del proyecto, filtrado de proyectos no finalizados, sin agrupación por etapa, vista lista por defecto y reordenación por secuencia",
+    "summary": "Cliente siempre visible en Kanban, seleccionable antes del proyecto, filtrado de proyectos no finalizados, sin agrupación por etapa por defecto en Kanban y Lista y sin inclusión del contacto como seguidor en proyectos/tareas internos",
     "license": "AGPL-3",
     "author": "KLO Ingenieria Informatica S.L.L.",
     "website": "https://www.klo.es",

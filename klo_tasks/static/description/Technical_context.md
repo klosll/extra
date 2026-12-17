@@ -17,6 +17,7 @@ Ajustes sobre tareas (project.task) de Odoo 18:
 3. Al seleccionar el proyecto, filtra para mostrar solo proyectos no finalizados y, si hay cliente, solo los proyectos de ese cliente.
 4. Elimina el agrupamiento por defecto por Etapa (stage_id) en las vistas Kanban y Lista de tareas de proyecto; el usuario puede agrupar manualmente cuando lo necesite (R4).
 5. En las tareas de un proyecto, la vista Lista es la vista por defecto (intercambia la secuencia de las vistas Kanban y Lista de la acción act_project_project_2_project_task_all) y permite reordenar las tareas arrastrando el asa del campo Secuencia (widget="handle" en sequence + default_order que empieza por sequence) (R5).
+6. En proyectos (project.project) y tareas (project.task) de uso interno, el contacto/cliente (partner_id) no se suscribe automáticamente como seguidor (message_follower_ids) ni se sugiere como destinatario en el chatter; se mantiene como dato (facturación/referencia) y puede añadirse manualmente si se necesita (R6).
 
 # Campo(s) añadido(s)
 
@@ -31,6 +32,8 @@ Ninguno. El módulo no añade campos; sobrescribe lógica y vistas.
 # Lógica
 
 - Sobrescribe `_compute_partner_id` de project.task: solo autocompleta el cliente desde el proyecto o la tarea padre cuando está vacío; nunca lo borra. Esto reemplaza (sin super) el método de project (que borraba el cliente sin proyecto) y el de sale_project (que borraba el cliente en tareas no facturables).
+- Redefine `privacy_visibility` en project.project con `default='employees'` (el core usa `default='portal'`): al crear un proyecto interno no se dispara `_change_privacy_visibility('portal')`, de modo que partner_id no se suscribe al proyecto ni se propaga a sus tareas. Se conservan el resto de atributos del campo original (selection, string, required, help, tracking).
+- Sobrescribe `_message_get_suggested_recipients` en project.task: filtra al cliente (partner_id) de la lista de destinatarios sugeridos para que no se suscriba ni reciba notificaciones. Conserva íntegra la sugerencia del asignado (user_id) y la auto-suscripción de los asignados (user_ids).
 
 # Vistas modificadas
 
@@ -54,6 +57,7 @@ klo_tasks/
 ├── __manifest__.py
 ├── models/
 │   ├── __init__.py
+│   ├── project_project.py
 │   └── project_task.py
 ├── views/
 │   └── project_task_views.xml
@@ -73,3 +77,4 @@ python odoo-bin -c /opt/odoo18_desarrollo/config/odoo.conf -d klo_dev18 -u klo_t
 - Si project_status no estuviera instalado, sustituir el criterio por stage_id.fold.
 - Las vistas "Mis tareas" (personal_stage_type_id) y "Todas las tareas" (project_id) conservan su agrupación por diseño: sus vistas primarias se aplican después de las extensiones de su vista padre. Para quitar ahí también el agrupamiento habría que heredar directamente esas vistas primarias.
 - La vista Lista project.view_task_tree2 es compartida: el orden por secuencia (default_order) y el asa de arrastre del campo Secuencia también afectan a "Todas las tareas" (sin agrupar) y al menú global "Tareas". "Mis tareas" (agrupada por etapa personal) no muestra el asa.
+- Si un proyecto se pone manualmente en visibilidad 'portal', `_change_privacy_visibility('portal')` se ejecuta con normalidad y el cliente sí se suscribirá; es un comportamiento intencional (no se sobrescribe `_change_privacy_visibility`).
