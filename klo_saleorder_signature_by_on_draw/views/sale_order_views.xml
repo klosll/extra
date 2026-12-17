@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <!-- La página Customer Signature de sale.view_order_form en v18 -->
             <xpath expr="//page[@name='customer_signature']" position="attributes">
+                <attribute name="groups"/>
                 <attribute name="invisible">not require_signature and not signed_by and not signature and not signed_on</attribute>
             </xpath>
             <xpath expr="//page[@name='customer_signature']//field[@name='signature']" position="attributes">
