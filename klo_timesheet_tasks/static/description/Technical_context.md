@@ -23,6 +23,11 @@ Este módulo resuelve el problema **solo con vistas** (sin Python): pre-rellena 
 contexto con la clave `default_user_ids` usando el patrón idiomático del core de Odoo:
 `'default_user_ids': [(4, uid)]`. Así, el usuario activo queda asignado automáticamente a la tarea.
 
+Además, en la vista **LISTA** (`hr_timesheet_line_tree`), el campo **"Tarea"** (`task_id`) es ahora
+navegable: muestra la flechita/enlace para abrir el formulario de la tarea. Esto se consigue
+sobrescribiendo el atributo `options` del campo con `{'no_create_edit': True, 'no_open': False}`; la
+clave que habilita la navegación es `no_open: False`.
+
 ---
 
 ## Dependencias
@@ -35,8 +40,9 @@ contexto con la clave `default_user_ids` usando el patrón idiomático del core 
 
 ## Lógica
 
-No hay lógica Python. El comportamiento se consigue únicamente inyectando en el contexto del campo
-`task_id` la clave `default_user_ids` con el valor `[(4, uid)]`:
+No hay lógica Python. La pre-asignación de `user_ids` se consigue inyectando en el contexto del campo
+`task_id` la clave `default_user_ids` con el valor `[(4, uid)]`; la navegabilidad del campo Tarea en
+la vista LISTA se consigue aparte mediante el atributo `options` (ver más abajo).
 
 - `(4, uid)` es un comando Many2many que **añade** (`4`) el registro `uid` (usuario activo) al
   conjunto sin eliminar el resto.
@@ -50,20 +56,33 @@ El contexto resultante del campo `task_id` queda exactamente así en ambas vista
 {'default_project_id': project_id, 'search_default_my_tasks': True, 'search_default_open_tasks': True, 'default_user_ids': [(4, uid)]}
 ```
 
+En la vista **LISTA** se añade además `options="{'no_create_edit': True, 'no_open': False}"` al campo
+`task_id` para habilitar la navegación, mientras que el contexto con `default_user_ids` sigue igual en
+ambas vistas.
+
 ---
 
 ## Vistas modificadas
 
 | Vista base heredada | Modelo | Cambio |
 |---|---|---|
-| `hr_timesheet.hr_timesheet_line_tree` | `account.analytic.line` | Añade `default_user_ids`: `[(4, uid)]` al `context` del campo `task_id` (reemplazando el contexto completo, conservando las claves existentes) |
-| `hr_timesheet.hr_timesheet_line_form` | `account.analytic.line` | Ídem |
+| `hr_timesheet.hr_timesheet_line_tree` | `account.analytic.line` | Añade `default_user_ids`: `[(4, uid)]` al `context` del campo `task_id` (reemplazando el contexto completo, conservando las claves existentes). Además añade el atributo `options` con `no_open: False` (`{'no_create_edit': True, 'no_open': False}`) para que la tarea sea navegable desde la lista |
+| `hr_timesheet.hr_timesheet_line_form` | `account.analytic.line` | Añade `default_user_ids`: `[(4, uid)]` al `context` del campo `task_id` (solo contexto; sin cambio de `options`) |
 
-En ambos casos se usa:
+En ambas vistas (LIST y FORM):
 
 ```xml
 <xpath expr="//field[@name='task_id']" position="attributes">
     <attribute name="context">{...}</attribute>
+</xpath>
+```
+
+Solo en la vista LIST, además:
+
+```xml
+<xpath expr="//field[@name='task_id']" position="attributes">
+    <attribute name="context">{...}</attribute>
+    <attribute name="options">{'no_create_edit': True, 'no_open': False}</attribute>
 </xpath>
 ```
 

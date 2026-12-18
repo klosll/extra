@@ -8,6 +8,7 @@
             Se añade 'default_user_ids': [(4, uid)] al contexto del campo task_id
             para que, al crear una tarea desde el quick-create (widget task_with_hours),
             el usuario activo quede pre-asignado en el campo "Asignados" (user_ids).
+            Además, se sobrescribe options con no_open: False (campo Tarea navegable).
         -->
         <record id="view_hr_timesheet_line_tree_inherit" model="ir.ui.view">
             <field name="name">account.analytic.line.tree.inherit.klo.timesheet.tasks</field>
@@ -16,6 +17,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='task_id']" position="attributes">
                     <attribute name="context">{'default_project_id': project_id, 'search_default_my_tasks': True, 'search_default_open_tasks': True, 'default_user_ids': [(4, uid)]}</attribute>
+                    <attribute name="options">{'no_create_edit': True, 'no_open': False}</attribute>
                 </xpath>
             </field>
         </record>
