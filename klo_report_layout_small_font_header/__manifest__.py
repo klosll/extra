@@ -10,7 +10,7 @@
     "license": "AGPL-3",
     'author': 'KLO Ingenieria Informatica S.L.L.',
     'website': 'https://www.klo.es',
-    'depends': ['account',],
+    'depends': ['account', 'web'],
     'data': [
         'data/ir_config_parameter_data.xml',
         "views/report_assets.xml",
