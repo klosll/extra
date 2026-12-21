@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+# Copyright 2026 KLO Ingeniería Informatica S.L.L.
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <data>
+        <!-- Campo editable en Ajustes > Facturas de cliente -->
+        <record id="res_config_settings_view_form_invoice_copies" model="ir.ui.view">
+            <field name="name">res.config.settings.invoice.copies</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//block[@id='invoicing_settings']" position="inside">
+                    <setting
+                        id="invoice_report_copies_number"
+                        string="Copias extra del informe de factura"
+                        help="Número de copias adicionales a imprimir del QWeb de factura de cliente. Valor 1 = 2 copias totales (original + 1 extra). Sólo se aplica a facturas de cliente (out_invoice)."
+                    >
+                        <field name="invoice_report_copies_number"/>
+                    </setting>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

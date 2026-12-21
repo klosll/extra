@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+# Copyright 2026 KLO Ingeniería Informatica S.L.L.
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <data>
+        <!-- Herencia del template QWeb de factura para repetir el cuerpo N veces -->
+        <template id="report_invoice_document_copies" inherit_id="account.report_invoice_document">
+            <!-- Repetir el bloque <div class="page mb-4"> para cada copia -->
+            <xpath expr="//div[@class='page mb-4']" position="attributes">
+                <attribute name="t-foreach">copies_range or [0]</attribute>
+                <attribute name="t-as">copy_idx</attribute>
+            </xpath>
+            <!-- Salto de página entre copias (salvo en la última), sólo para out_invoice.
+                 El div se coloca DENTRO del t-foreach (último hijo del div.page) para que
+                 copy_idx conserve su valor dentro de cada iteración. -->
+            <xpath expr="//div[@class='page mb-4']" position="inside">
+                <div
+                    t-if="o.move_type == 'out_invoice' and copy_idx &lt; copies_number - 1"
+                    style="page-break-after: always;"
+                ></div>
+            </xpath>
+        </template>
+    </data>
+</odoo>

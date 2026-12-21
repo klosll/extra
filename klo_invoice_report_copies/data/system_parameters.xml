@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+# Copyright 2026 KLO Ingeniería Informatica S.L.L.
+# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+-->
+<odoo>
+    <data noupdate="1">
+        <!-- Parámetro de sistema: número de copias extra del QWeb de factura.
+             Valor por defecto 0: se imprime solo la copia original.
+             Valor 1: 2 copias totales (original + 1 extra). -->
+        <record id="invoice_report_copies_number_param" model="ir.config_parameter">
+            <field name="key">invoice_report_copies_number</field>
+            <field name="value">0</field>
+        </record>
+    </data>
+</odoo>
