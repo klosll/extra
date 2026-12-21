@@ -4,8 +4,8 @@
     <template id="klo_purchase_order_small_font_header"
               inherit_id="purchase.report_purchaseorder_document">
         <xpath expr="//div[@class='page']" position="inside">
-            <t t-set="purchase_header_font_size"
-               t-value="env['ir.config_parameter'].sudo().get_param('klo.report_layout_small_font_header_purchase', '12')"/>
+            <!-- purchase_header_font_size se inyecta desde el report parser report_purchase_small_font_header -->
+            <t t-set="purchase_header_font_size" t-value="purchase_header_font_size or 12"/>
             <style>
                 .header, .header * { font-size: <t t-out="purchase_header_font_size"/>px !important; }
             </style>
@@ -15,8 +15,8 @@
     <template id="klo_purchase_quotation_small_font_header"
               inherit_id="purchase.report_purchasequotation_document">
         <xpath expr="//div[@class='page']" position="inside">
-            <t t-set="purchase_header_font_size"
-               t-value="env['ir.config_parameter'].sudo().get_param('klo.report_layout_small_font_header_purchase', '12')"/>
+            <!-- purchase_header_font_size se inyecta desde el report parser report_purchase_small_font_header -->
+            <t t-set="purchase_header_font_size" t-value="purchase_header_font_size or 12"/>
             <style>
                 .header, .header * { font-size: <t t-out="purchase_header_font_size"/>px !important; }
             </style>
