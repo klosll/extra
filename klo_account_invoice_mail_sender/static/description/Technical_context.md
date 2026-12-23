@@ -6,7 +6,7 @@
 |---|---|
 | **Nombre técnico** | `klo_account_invoice_mail_sender` |
 | **Nombre legible** | KLO - Remitente y destinatarios del correo de factura |
-| **Versión** | 18.0.1.0.0 |
+| **Versión** | 18.0.1.2.0 |
 | **Autor** | KLO Ingeniería Informática S.L.L. |
 | **Licencia** | AGPL-3 |
 | **Categoría** | Accounting |
@@ -33,7 +33,7 @@ No se modifica la plantilla de abono (`account.email_template_edi_credit_note`) 
 
 No se añade ni modifica ningún campo de modelos. El módulo:
 
-- Redefine el valor del campo existente `email_from` en el registro `account.email_template_edi_invoice`.
+- Redefine los valores de los campos existentes `email_from` y `report_template_ids` en el registro `account.email_template_edi_invoice`.
 - Lee el campo estándar `account.move.sending_data`, sin alterar su definición.
 - Extiende métodos de `account.move.send`, `mail.template` y `mail.thread`.
 
@@ -57,7 +57,7 @@ La firma se cambia sobre la cadena fuente ya traducida que llega al render, sust
 - Se conservan el cuerpo y las traducciones gestionados por `klo_invoice_email_transfer_note`.
 - Ambos módulos pueden instalarse o actualizarse por separado y en cualquier orden.
 - El reemplazo funciona en cualquier idioma mientras se mantenga la expresión técnica QWeb de la firma.
-- El XML de este módulo escribe únicamente `email_from`, por lo que no pisa el cuerpo al actualizar.
+- El XML de este módulo escribe únicamente `email_from` y `report_template_ids`, por lo que no pisa el cuerpo al actualizar.
 
 ---
 
@@ -65,13 +65,13 @@ La firma se cambia sobre la cadena fuente ya traducida que llega al render, sust
 
 ### Remitente y autor
 
-`data/mail_template_data.xml` actualiza únicamente `account.email_template_edi_invoice` con:
+Para el remitente, `data/mail_template_data.xml` define en `account.email_template_edi_invoice`:
 
 ```xml
 <field name="email_from">{{ user.email_formatted }}</field>
 ```
 
-El registro se incluye en `<data noupdate="0">` para aplicar el cambio al instalar y actualizar. El autor del chatter se deriva de los parámetros estándar del envío; no se sobrescribe directamente `author_id`.
+El registro se incluye en `<data noupdate="0">` para aplicar el cambio al instalar. Como el xmlid core está marcado como `noupdate`, Odoo ignora su reescritura durante las actualizaciones; el vaciado de informes dinámicos se fuerza aparte mediante una `<function>`. El autor del chatter se deriva de los parámetros estándar del envío; no se sobrescribe directamente `author_id`.
 
 ### Firma en tiempo de render
 
@@ -116,6 +116,28 @@ El filtro no afecta a otros `message_post` del chatter ni a otros modelos fuera 
 
 ---
 
+## Corrección adjuntos duplicados (18.0.1.2.0)
+
+Al enviar una factura, el correo incluía dos PDF: `account.move.send` adjunta siempre el PDF principal (`invoice_pdf_report_file`) y los informes adicionales de `report_template_ids` en `account.email_template_edi_invoice` se renderizan como adjuntos dinámicos. El informe `klo_klo.klo_report_invoice_without_notes` configurado en esa plantilla generaba así un segundo PDF duplicado.
+
+El campo del registro elimina los informes adicionales únicamente en instalaciones nuevas:
+
+```xml
+<field name="report_template_ids" eval="[(5, 0, 0)]"/>
+```
+
+El xmlid core `account.email_template_edi_invoice` está marcado como `noupdate` en `ir_model_data`. Por ello, `_load_records` ignora la reescritura del registro durante `-u`, aunque el archivo del módulo use `<data noupdate="0">`. Para garantizar el vaciado en bases de datos existentes, el XML ejecuta al final:
+
+```xml
+<function model="mail.template" name="_klo_clear_invoice_dynamic_reports" eval="[ref('account.email_template_edi_invoice')]"/>
+```
+
+Las etiquetas `<function>` sí se ejecutan en cada actualización. Esta invoca `_klo_clear_invoice_dynamic_reports`, que vacía `report_template_ids`; por tanto, el campo protege las instalaciones nuevas y la función garantiza el vaciado en cada `-u klo_account_invoice_mail_sender`. La plantilla de factura no debe alojar informes dinámicos mientras este módulo esté instalado.
+
+El envío conserva únicamente el PDF principal, sin modificar el informe KLO ni su impresión. Para elegir otro informe como PDF principal del correo debe configurarse `invoice_template_pdf_report_id` en el cliente/empresa o seleccionarse en el asistente de envío; no debe añadirse a `report_template_ids` de la plantilla.
+
+---
+
 ## Vistas modificadas
 
 Ninguna. No se heredan vistas, plantillas QWeb de interfaz ni informes. El registro `mail.template` de datos no es una vista.
@@ -129,7 +151,7 @@ klo_account_invoice_mail_sender/
 ├── __init__.py
 ├── __manifest__.py
 ├── data/
-│   └── mail_template_data.xml       ← Define email_from con el usuario del render
+│   └── mail_template_data.xml       ← Define el remitente y evita adjuntos dinámicos duplicados
 ├── models/
 │   ├── __init__.py
 │   ├── account_move_send.py         ← Identidad en cron y contexto de destinatarios
@@ -192,6 +214,8 @@ Comprobaciones funcionales recomendadas:
 |---|---|---|
 | 18.0.1.0.0 | 2026-12-03 | Remitente y firma del usuario actual |
 | 18.0.1.0.0 | 2026-12-10 | Identidad original en el cron, notificaciones solo a destinatarios y pruebas de ambos flujos |
+| 18.0.1.1.0 | 2026-12-23 | Eliminación de los informes dinámicos que duplicaban el PDF del correo de factura |
+| 18.0.1.2.0 | 2026-12-23 | Vaciado de informes dinámicos en actualizaciones mediante una función de datos y test de regresión |
 
 ---
 

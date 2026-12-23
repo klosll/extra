@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     "name": "KLO - Remitente y destinatarios del correo de factura",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.2.0",
     "summary": "Usa el remitente que lanza el envío y notifica solo a los destinatarios de la factura",
     "license": "AGPL-3",
     "author": "KLO Ingenieria Informatica S.L.L.",

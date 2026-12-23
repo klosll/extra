@@ -11,6 +11,16 @@ _CURRENT_USER_SIGNATURE = "user.signature"
 class MailTemplate(models.Model):
     _inherit = "mail.template"
 
+    def _klo_clear_invoice_dynamic_reports(self):
+        """Vacía report_template_ids de la plantilla de factura en cada actualización.
+
+        El xmlid core ``account.email_template_edi_invoice`` es noupdate, por lo que
+        Odoo ignora la reescritura del registro en ``-u``. Esta función se invoca
+        desde el XML de datos (las <function> sí se ejecutan en cada actualización)
+        y garantiza que el correo de factura no lleve PDFs dinámicos duplicados.
+        """
+        self.report_template_ids = [(5, 0, 0)]
+
     def _render_field(
         self,
         field,
