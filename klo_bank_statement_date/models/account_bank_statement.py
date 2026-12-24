@@ -50,18 +50,22 @@ class AccountBankStatement(models.Model):
         self.ensure_one()
         if not self.date:
             return True
-        previous = self.search(
-            [
-                ("journal_id", "=", self.journal_id.id),
+        domain = [("journal_id", "=", self.journal_id.id)]
+        if isinstance(self.id, int):
+            # Registro guardado: se añade tiebreaker por id para extractos con
+            # la misma fecha.
+            domain += [
                 "|",
                 ("date", "<", self.date),
                 "&",
                 ("date", "=", self.date),
                 ("id", "<", self.id),
-            ],
-            order="date DESC, id DESC",
-            limit=1,
-        )
+            ]
+        else:
+            # Registro nuevo (NewId) durante un onchange: no se puede comparar
+            # por id (no es entero). Se usa solo la fecha.
+            domain.append(("date", "<", self.date))
+        previous = self.search(domain, order="date DESC, id DESC", limit=1)
         return (
             not previous
             or self.currency_id.compare_amounts(
