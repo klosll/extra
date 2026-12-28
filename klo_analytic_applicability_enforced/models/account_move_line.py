@@ -1,6 +1,7 @@
 # Copyright 2026 KLO Ingeniería Informática S.L.L.
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import api, models
+from odoo import _, api, models
+from odoo.exceptions import ValidationError
 
 
 class AccountMoveLine(models.Model):
@@ -16,7 +17,8 @@ class AccountMoveLine(models.Model):
     #
     # Estos métodos hacen efectiva la aplicabilidad también al guardar: si el
     # plan analítico no está disponible para la cuenta contable de la línea, se
-    # retira esa parte de la distribución analítica.
+    # rechaza el guardado. El recálculo y la contabilización conservan una
+    # limpieza silenciosa como red de seguridad.
     # ---------------------------------------------------------------------
 
     def _klo_should_enforce_analytic_applicability(self):
@@ -84,6 +86,29 @@ class AccountMoveLine(models.Model):
                 )
         return True
 
+    def _klo_check_analytic_applicability(self):
+        """Impide guardar cuentas analíticas en planes no disponibles."""
+        for line in self:
+            if (
+                line._klo_should_enforce_analytic_applicability()
+                and line.display_type not in ("line_section", "line_note")
+                and line.account_id
+                and line.analytic_distribution
+                and (
+                    (line.analytic_distribution or {})
+                    != (line._klo_applicable_analytic_distribution() or {})
+                )
+            ):
+                raise ValidationError(
+                    _(
+                        "No se puede aplicar la cuenta analítica a la cuenta contable "
+                        "%(account)s (%(code)s): el plan analítico no está disponible "
+                        "para esa cuenta.",
+                        account=line.account_id.display_name,
+                        code=line.account_id.code or '',
+                    )
+                )
+
     @api.depends("account_id", "partner_id", "product_id")
     def _compute_analytic_distribution(self):
         super()._compute_analytic_distribution()
@@ -94,7 +119,8 @@ class AccountMoveLine(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        lines._klo_sanitize_analytic_distribution()
+        if not self.env.context.get("klo_skip_analytic_sanitize"):
+            lines._klo_check_analytic_applicability()
         return lines
 
     def write(self, vals):
@@ -102,5 +128,5 @@ class AccountMoveLine(models.Model):
         if not self.env.context.get("klo_skip_analytic_sanitize") and (
             "account_id" in vals or "analytic_distribution" in vals
         ):
-            self._klo_sanitize_analytic_distribution()
+            self._klo_check_analytic_applicability()
         return res

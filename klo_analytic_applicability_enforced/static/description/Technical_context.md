@@ -8,11 +8,11 @@
 |------------------|--------------------------------------------|
 | Nombre técnico   | `klo_analytic_applicability_enforced`      |
 | Nombre legible   | KLO - Aplicabilidad del plan analítico en apuntes contables |
-| Versión          | `18.0.1.0.0`                               |
+| Versión          | `18.0.1.2.0`                               |
 | Autor            | KLO Ingeniería Informática S.L.L.          |
 | Licencia         | AGPL-3                                     |
 | Categoría        | `Accounting/Accounting`                    |
-| Dependencias     | `account`                                  |
+| Dependencias     | `account`, `account_asset_management`      |
 | Ubicación        | `extra-addons/klo/extra/klo_analytic_applicability_enforced` |
 | Fecha creación   | `2026-10-19`                               |
 | Odoo versión     | 18.0 Community                             |
@@ -33,13 +33,14 @@ venta/compra o por importación), el widget muestra el plan igualmente (comporta
 "forced plans" de `get_relevant_plans`) y el valor se guarda, aunque el plan esté
 configurado como **No disponible** para esa cuenta.
 
-Este módulo hace que la aplicabilidad sea **efectiva también al guardar**: si el plan
-analítico no está disponible para la cuenta contable de la línea, esa parte de la
-distribución analítica se retira automáticamente. Con la configuración del plan
-"Proyecto Analíticos" (aplicabilidad por defecto *No disponible* y reglas que permiten
-los prefijos `6,7`), el resultado es que **solo las cuentas de los grupos 6 y 7 pueden
-llevar cuenta analítica**, en facturas de cliente, facturas de proveedor y asientos
-manuales.
+Este módulo hace que la aplicabilidad sea **efectiva también al guardar** (`create` y
+`write`): si el plan analítico no está disponible para la cuenta contable de la línea,
+se lanza un `ValidationError` y se cancela la operación. En cambio, el recálculo de la
+distribución y la contabilización (`_post`) depuran silenciosamente los valores no
+permitidos. Con la configuración del plan "Proyecto Analíticos" (aplicabilidad por
+defecto *No disponible* y reglas que permiten los prefijos `6,7`), el resultado es que
+**solo las cuentas de los grupos 6 y 7 pueden llevar cuenta analítica**, en facturas de
+cliente, facturas de proveedor y asientos manuales.
 
 Actúa sobre `account.move.line` (apuntes contables) y sobre `account.move` (al
 contabilizar).
@@ -55,7 +56,9 @@ klo_analytic_applicability_enforced/
 ├── models/
 │   ├── __init__.py
 │   ├── account_move.py            # Limpieza antes de contabilizar (_post)
-│   └── account_move_line.py       # Lógica de aplicabilidad y limpieza
+│   └── account_move_line.py       # Aplicabilidad, validación y limpieza
+├── views/
+│   └── account_asset_views.xml    # Fuerza la aplicabilidad en el activo
 └── static/
     └── description/
         ├── icon.png
@@ -74,6 +77,8 @@ Ninguno. El módulo solo añade métodos de negocio sobre los modelos existentes
 
 - `account` (Odoo core) — aporta `account.move`, `account.move.line` y la extensión
   de `account.analytic.applicability` con el criterio `account_prefix`.
+- `account_asset_management` (OCA) — aporta `account.asset` y la vista de formulario
+  `account_asset_view_form` que se hereda para el widget de distribución analítica.
 - `analytic` (Odoo core, indirecto) — modelos `account.analytic.plan`,
   `account.analytic.applicability`, `account.analytic.account` y `analytic.mixin`.
 
@@ -88,10 +93,11 @@ Ninguno. El módulo solo añade métodos de negocio sobre los modelos existentes
 | `_klo_should_enforce_analytic_applicability()` | nuevo | Devuelve `True` salvo en líneas de asientos ya contabilizados (`parent_state == 'posted'`): la historia contable no se toca. |
 | `_klo_analytic_business_domain()` | nuevo | Devuelve `'invoice'`, `'bill'` o `'general'` según el tipo de documento, igual que hace el core en `_validate_analytic_distribution`. |
 | `_klo_applicable_analytic_distribution()` | nuevo | Devuelve la distribución analítica de la línea depurada: para cada clave (p. ej. `"39"` o `"12,13"`) toma sus cuentas analíticas y sus planes raíz (`root_plan_id`) y descarta la clave si algún plan queda en `unavailable` con los criterios `business_domain`, `product`, `account` y `company_id`. La aplicabilidad se evalúa **con la compañía de la línea** (`plan.with_company(line.company_id)`). Las líneas de tipo sección/nota devuelven `{}` (nunca analítica) y las líneas sin cuenta contable se dejan intactas hasta que la tengan. |
-| `_klo_sanitize_analytic_distribution()` | nuevo | Escribe la distribución permitida en las líneas que se han quedado con valores no permitidos (con el contexto `klo_skip_analytic_sanitize` para no recursar). |
-| `_compute_analytic_distribution()` | sobreescrito | Tras el `super()` (modelos de distribución analítica / distribución relacionada), aplica `_klo_applicable_analytic_distribution()`. Mantiene los mismos `@api.depends('account_id', 'partner_id', 'product_id')` que el core. |
-| `create()` | sobreescrito | Tras crear, sanea las líneas creadas (importaciones, propagación desde venta/compra...). |
-| `write()` | sobreescrito | Tras escribir, sanea si se ha tocado `account_id` o `analytic_distribution` (cambio de cuenta en la interfaz). |
+| `_klo_sanitize_analytic_distribution()` | nuevo | Escribe la distribución permitida en las líneas que se han quedado con valores no permitidos (con el contexto `klo_skip_analytic_sanitize` para no recursar). Se mantiene como limpieza silenciosa para la contabilización. |
+| `_klo_check_analytic_applicability()` | nuevo | Recorre las líneas no contabilizadas con cuenta y distribución analítica, excluye secciones/notas y lanza `ValidationError` si la distribución actual difiere de la permitida por la aplicabilidad del plan. |
+| `_compute_analytic_distribution()` | sobreescrito | Tras el `super()` (modelos de distribución analítica / distribución relacionada), aplica `_klo_applicable_analytic_distribution()` y retira silenciosamente los valores no permitidos. Mantiene los mismos `@api.depends('account_id', 'partner_id', 'product_id')` que el core. |
+| `create()` | sobreescrito | Tras crear, valida las líneas con `_klo_check_analytic_applicability()`, salvo con el contexto `klo_skip_analytic_sanitize`; un valor no permitido provoca `ValidationError` y cancela el guardado. |
+| `write()` | sobreescrito | Tras escribir, valida si se ha tocado `account_id` o `analytic_distribution`, salvo con el contexto `klo_skip_analytic_sanitize`; un valor no permitido provoca `ValidationError` y cancela el guardado. |
 
 **Archivo:** `models/account_move.py` — `_inherit = "account.move"`
 
@@ -103,9 +109,18 @@ Ninguno. El módulo solo añade métodos de negocio sobre los modelos existentes
 
 ## Vistas modificadas
 
-Ninguna. El widget `analytic_distribution` ya oculta el plan cuando la aplicabilidad es
-`unavailable` y la línea no trae valor; al impedir que el valor persista, el campo queda
-inutilizable en las cuentas no permitidas ("No analytic plans found").
+- `account_asset_view_form_analytic_force` (`views/account_asset_views.xml`) hereda
+  `account_asset_management.account_asset_view_form` y aplica al campo
+  `analytic_distribution` la opción `{'force_applicability': 'optional'}`. Esto fuerza
+  la aplicabilidad para que el widget muestre el plan analítico y permita elegir la
+  cuenta en el formulario del activo, aunque su aplicabilidad evaluada sea
+  `unavailable`. El cambio solo afecta a esa visualización y no modifica la validación
+  de aplicabilidad en los apuntes contables.
+
+En los apuntes contables, el widget `analytic_distribution` sigue ocultando el plan
+cuando la aplicabilidad es `unavailable` y la línea no trae valor; al impedir que el
+valor persista, el campo queda inutilizable en las cuentas no permitidas
+("No analytic plans found").
 
 ---
 
@@ -113,11 +128,11 @@ inutilizable en las cuentas no permitidas ("No analytic plans found").
 
 | Situación | Resultado |
 |-----------|-----------|
-| Línea de factura con cuenta 438/217 desde el inicio | El plan no aparece; no se puede poner cuenta analítica. |
-| Línea con cuenta de ingreso/gasto (7xx/6xx) con analítica y se cambia la cuenta a 438/217 | La cuenta analítica se retira sola al guardar (y también en pantalla, al recomputar). |
-| Modelo de distribución analítica que rellena la analítica en una cuenta no permitida | El valor se retira al crear/guardar la línea. |
-| Venta/compra que propaga analítica a una línea con cuenta no permitida | El valor se retira al crear la línea. |
-| Borrador con "pegotes" que se contabiliza sin editar | La limpieza se aplica en `_post()` antes de crear los apuntes analíticos. |
+| Línea de factura con cuenta 438/217 desde el inicio | El plan no aparece; si se intenta guardar una cuenta analítica no permitida, se lanza `ValidationError`. |
+| Línea con cuenta de ingreso/gasto (7xx/6xx) con analítica y se cambia la cuenta a 438/217 | El recálculo puede retirar la analítica en pantalla; si la escritura conserva una distribución no permitida, se cancela con `ValidationError`. |
+| Modelo de distribución analítica que rellena la analítica en una cuenta no permitida | El recálculo la retira silenciosamente; si el valor no permitido llega a la creación/escritura, se bloquea con `ValidationError`. |
+| Venta/compra que propaga analítica a una línea con cuenta no permitida | Si la línea se crea con un valor no permitido, `create()` lanza `ValidationError` y cancela el guardado. |
+| Borrador con "pegotes" que se contabiliza sin editar | La limpieza silenciosa se aplica en `_post()` antes de crear los apuntes analíticos. |
 | Asiento ya contabilizado con analítica en cuenta no permitida | No se toca (historial contable). |
 
 ---
@@ -141,7 +156,8 @@ analítico** (Contabilidad → Configuración → Analítica → Planes analíti
 Ninguna sobre otros módulos `klo_*`. Interactúa con:
 - `account_analytic_required` (OCA) y `account_analytic_distribution` (Avanzosc), que
   también trabajan con la distribución analítica de `account.move.line`, pero sin
-  conflicto: este módulo sanea el valor final de `analytic_distribution`.
+  conflicto: este módulo valida el valor al guardar y lo sanea en el recálculo y antes
+  de contabilizar.
 
 ---
 
@@ -167,9 +183,15 @@ Ninguna sobre otros módulos `klo_*`. Interactúa con:
   mantener esa regla (afectó a las líneas de la empresa 2 en la primera pasada de
   limpieza de `klo_dev18`, que hubo que restaurar).
 - **Consideraciones:**
-  - La limpieza es **silenciosa** (no lanza error): el valor se retira solo. Si se
-    prefiere bloquear con mensaje de validación, añadir un `@api.constrains` sobre
-    `analytic_distribution` y `account_id` en `_klo_sanitize_analytic_distribution`.
+  - Al guardar (`create`/`write`) se aplica un **bloqueo duro**: una distribución no
+    permitida provoca `ValidationError` y cancela la operación.
+  - La limpieza **silenciosa** se mantiene únicamente en el recálculo
+    (`_compute_analytic_distribution`) y antes de contabilizar (`_post`). En este último
+    caso, `_klo_sanitize_analytic_distribution()` usa `klo_skip_analytic_sanitize` para
+    evitar que su escritura correctiva active el bloqueo.
+  - El contexto `klo_skip_analytic_sanitize` es la vía de escape para flujos automáticos
+    (importaciones, módulos que propagan analítica) que deban saltarse el bloqueo duro
+    en `create()` y `write()`.
   - Solo se actúa sobre líneas **no contabilizadas**. Los apuntes de asientos ya
     publicados conservan su analítica histórica.
   - Las claves de `analytic_distribution` pueden agrupar varias cuentas analíticas
@@ -201,7 +223,6 @@ Ninguna sobre otros módulos `klo_*`. Interactúa con:
 - Extender el saneado a otros modelos con reparto analítico (`sale.order.line`,
   `purchase.order.line`, `hr.expense`) si se quiere la misma restricción antes de llegar
   al apunte contable.
-- Convertir la limpieza silenciosa en error de validación (ver Notas).
 - Añadir configuración por compañía (parámetro de sistema o ajustes de contabilidad) en
   lugar de depender solo de la aplicabilidad del plan.
 
@@ -212,6 +233,8 @@ Ninguna sobre otros módulos `klo_*`. Interactúa con:
 | Versión    | Fecha      | Descripción del cambio |
 |------------|------------|------------------------|
 | 18.0.1.0.0 | 2026-10-19 | Versión inicial. Aplica la aplicabilidad del plan analítico al guardar y al contabilizar. |
+| 18.0.1.1.0 | 2026-12-17 | Añade bloqueo duro con `ValidationError` al guardar (`create`/`write`) y mantiene la limpieza silenciosa en el recálculo y antes de contabilizar. |
+| 18.0.1.2.0 | 2026-12-28 | Añade la dependencia `account_asset_management` y fuerza la aplicabilidad opcional del widget de distribución analítica en el formulario del activo. |
 
 ---
 
