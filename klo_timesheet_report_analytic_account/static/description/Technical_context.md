@@ -10,7 +10,7 @@
 | **Licencia** | AGPL-3 |
 | **Categoría** | `Timesheets` |
 | **Dependencias** | `hr_timesheet`, `analytic` |
-| **Ubicación** | `/opt/odoo18_desarrollo/extra-addons/klo/extra/klo_timesheet_report_analytic_account/` |
+| **Ubicación** | `/opt/odoo18_klo/extra-addons/klo/extra/klo_timesheet_report_analytic_account/` |
 | **Fecha creación** | 2026-10-21 |
 | **Odoo versión** | 18.0 Community |
 
@@ -60,8 +60,8 @@ Excel desde el botón de descarga del panel dinámico.
 | `analytic` | Define `account.analytic.account` y `account.analytic.line.account_id` |
 
 Rutas relevantes:
-- `/opt/odoo18_desarrollo/odoo/addons/hr_timesheet/report/timesheets_analysis_report.py`
-- `/opt/odoo18_desarrollo/odoo/addons/hr_timesheet/report/hr_timesheet_report_view.xml`
+- `/opt/odoo18_klo/odoo/addons/hr_timesheet/report/timesheets_analysis_report.py`
+- `/opt/odoo18_klo/odoo/addons/hr_timesheet/report/hr_timesheet_report_view.xml`
 
 ---
 
@@ -162,13 +162,16 @@ klo_timesheet_report_analytic_account/
 ## Instalación / Actualización
 
 ```bash
-/home/manolo/.local/bin/uv run /opt/odoo18_desarrollo/uv/.venv/bin/python3 \
-    /opt/odoo18_desarrollo/odoo/odoo-bin \
-    -c /opt/odoo18_desarrollo/config/odoo.conf \
-    -d klo_dev18 \
+/opt/odoo18_klo/uv/.venv/bin/python3 \
+    /opt/odoo18_klo/odoo/odoo-bin \
+    -c /opt/odoo18_klo/config/odoo.conf \
+    -d klo \
     -i klo_timesheet_report_analytic_account \
     --stop-after-init
 ```
+
+- Si el servidor ya está corriendo (puerto 8069 ocupado), añadir `--no-http` al comando para evitar `OSError: [Errno 98] Address already in use`.
+- Tras `-i`/`-u --stop-after-init`, los workers del servidor en ejecución mantienen el registro en caché; para ver el cambio en la UI hay que reiniciar el servicio: `sudo systemctl restart odoo18_klo.service`.
 
 (Para actualizaciones posteriores: `-u klo_timesheet_report_analytic_account` en lugar de `-i`.)
 
@@ -188,3 +191,4 @@ klo_timesheet_report_analytic_account/
 | Versión    | Fecha      | Descripción del cambio |
 |------------|------------|------------------------|
 | 18.0.1.0.0 | 2026-10-21 | Versión inicial: campo `account_id` en el informe y desglose por cuenta analítica en el pivot "Por empleado" |
+| 18.0.1.0.0 | 2026-12-17 | Detectado en estado `uninstalled` en la BD `klo` (el módulo se desarrolló en `/opt/odoo18_desarrollo`/`klo_dev18` y no se instaló aquí). Instalado con `-i`, verificado (columna `account_id` en la vista SQL, vista pivot y `read_group` empleado+cuenta) y reiniciado `odoo18_klo.service`. |
