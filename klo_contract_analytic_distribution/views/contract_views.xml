@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 KLO Ingeniería Informática S.L.L.
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="contract_line_form_view_analytic_force" model="ir.ui.view">
+        <field name="name">contract.line.form.analytic.force</field>
+        <field name="model">contract.line</field>
+        <field name="inherit_id" ref="contract.contract_line_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='analytic_distribution']" position="attributes">
+                <attribute name="options">{'force_applicability': 'optional'}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="contract_line_tree_view_analytic_force" model="ir.ui.view">
+        <field name="name">contract.line.tree.analytic.force</field>
+        <field name="model">contract.line</field>
+        <field name="inherit_id" ref="contract.contract_line_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='analytic_distribution']" position="attributes">
+                <attribute name="options">{'force_applicability': 'optional'}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="contract_line_report_tree_view_analytic_force" model="ir.ui.view">
+        <field name="name">contract.line.report.tree.analytic.force</field>
+        <field name="model">contract.line</field>
+        <field name="inherit_id" ref="contract.contract_line_report_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='analytic_distribution']" position="attributes">
+                <attribute name="options">{'force_applicability': 'optional'}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="contract_contract_form_view_analytic_force" model="ir.ui.view">
+        <field name="name">contract.contract.form.analytic.force</field>
+        <field name="model">contract.contract</field>
+        <field name="inherit_id" ref="contract.contract_contract_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='contract_line_fixed_ids']/list//field[@name='analytic_distribution']" position="attributes">
+                <attribute name="options">{'force_applicability': 'optional'}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='contract_line_ids']/list//field[@name='analytic_distribution']" position="attributes">
+                <attribute name="options">{'force_applicability': 'optional'}</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
